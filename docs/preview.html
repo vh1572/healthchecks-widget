@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Healthchecks widget preview</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e6ebe7;color:#162721;font:16px system-ui}
+main{width:min(360px,94vw);margin:7vh auto}
+h1{font-size:23px}
+select,button{font:inherit;color:inherit;cursor:pointer;border:none}
+select{padding:9px;border-radius:10px;background:white}
+article{margin:24px 0;background:#12211f;color:#f5faf7;border-radius:28px;display:flex;overflow:hidden;box-shadow:0 12px 26px #14292325;font-size:14px}
+footer,.row{display:flex;align-items:center;justify-content:space-between}
+button{background:none;height:48px;min-width:48px;border-radius:24px;font-weight:600}
+.content{flex:1;min-width:0;padding:8px 16px}
+#edge{height:auto;flex:0 0 48px;border-radius:0;background:#304541;font-size:21px;letter-spacing:-2px}
+#edge.left{order:-1}
+#edge:hover,#edge:active{background:#43605a}
+#edge:focus-visible{outline:2px solid white;outline-offset:-5px}
+section{height:218px;touch-action:pan-y;overflow:auto;scrollbar-width:thin}
+header{text-align:center;height:100%;display:grid;align-content:center;justify-items:center;gap:6px}
+strong{font-size:clamp(20px,6.6vw,26px);letter-spacing:-.7px}
+i{border-radius:50%;background:currentColor;display:grid;place-items:center;width:44px;height:44px;font: bold 26px system-ui;margin-bottom:4px}
+i span{color:#12211f}
+small,footer{font-size:13px;color:#c1d1cb}
+footer,.row{border-top:1px solid #ffffff20}
+.row{height:50px}
+.row:first-child{border:0}
+footer button{font-size:24px}
+p{font-size:14px;line-height:1.55}
+</style>
+<main><h1>Healthchecks widget</h1>
+<label>Sample data <select id="sample"><option>Partial outage</option><option>All healthy</option><option>In grace</option><option>All paused</option><option>Stale data</option></select></label>
+<article><div class="content">
+<section id="panel" tabindex="0" aria-label="Production checks"></section>
+<footer><span id="stamp"></span><button aria-label="Simulate refresh" id="refresh">↻</button></footer></div>
+<button id="edge" aria-controls="panel" aria-label="Show details">&gt;&gt;</button></article>
+<p>Tap &gt;&gt; on the right to see details. Scroll through the checks, then tap &lt;&lt; on the left to return to the summary. Refresh simulates a successful update with the same check results.</p>
+<p>Swipe sideways here to try the companion app gesture. On the Android home screen, sideways swipes change pages.</p></main>
+<script>
+const $=id=>document.getElementById(id)
+const names=['Database backup','Invoice sync','API heartbeat','Log rotation','Nightly export','Search index']
+const colors={OK:'#74e6ae',Down:'#ff978e','In grace':'#ffce77',Paused:'#bccdc7'}
+let list=false,updated=false
+function render(){
+ const n=$('sample').selectedIndex, stale=n===4&&!updated
+ const states=names.map((_,i)=>n===3?'Paused':!i&&!n?'Down':i===1&&(n===0||n===2)?'In grace':'OK')
+ const [label,detail,status,symbol]=stale?['Data is stale','Last result · 6 of 6 OK','Paused','?']:[
+ ['4 of 6 checks are OK','1 down · 1 in grace','Down','!'],
+ ['All checks are OK','6 active checks','OK','✓'],
+ ['5 of 6 checks are OK','1 in grace','In grace','!'],
+ ['All checks paused','6 paused','Paused','Ⅱ']
+ ][n===4?1:n]
+ $('edge').classList.toggle('left',list)
+ $('edge').textContent=list?'<<':'>>'
+ $('edge').setAttribute('aria-label',list?'Show summary':'Show details')
+ $('stamp').textContent='Production · '+(stale?'Stale · 09:00':updated?'Just updated':'Updated 10:15')
+ $('panel').innerHTML=list?states.map((s,i)=>`<div class="row">${names[i]}<b style="color:${stale?colors.Paused:colors[s]}">${s}</b></div>`).join(''):
+ `<header style="color:${colors[status]}"><i><span>${symbol}</span></i><strong>${label}</strong><small>${detail}</small></header>`
+}
+function show(value){list=value;render();$('panel').scrollTop=0}
+$('edge').onclick=()=>show(!list)
+$('sample').onchange=()=>{updated=false;show(list)}
+$('refresh').onclick=()=>{updated=true;render()}
+let start
+$('panel').onpointerdown=e=>{start=e;$('panel').setPointerCapture(e.pointerId)}
+$('panel').onpointerup=e=>{
+ if(!start)return
+ const dx=e.clientX-start.clientX
+ if(Math.abs(dx)>Math.max(48,Math.abs(e.clientY-start.clientY)*1.5))show(dx<0)
+}
+render()
+</script></html>
