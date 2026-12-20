@@ -23,3 +23,7 @@ Android 8.0 or later is required. This app is a widget. After installing, long-p
 Background refresh runs approximately every 15 minutes. Android may defer it. Brief incidents can go undetected. Use a separate real-time alert channel for time-critical monitoring.
 
 [Widget specification](docs/widget.md) · [QR setup](docs/widget.md#project-setup-and-qr-import) · [Notification rules](docs/widget.md#optional-project-notifications) · [Interactive design preview](docs/preview.html) (open locally in a browser)
+
+## Releases
+
+[Configure Android CI and Google Play deployments](docs/releases.md) before pushing to main or creating a version tag.
