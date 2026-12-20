@@ -26,4 +26,6 @@ Background refresh runs approximately every 15 minutes. Android may defer it. Br
 
 ## Releases
 
+Start with the [Google Play deployment checklist](docs/play-store-checklist.md).
+
 [Configure Android CI and Google Play deployments](docs/releases.md) before pushing to main or creating a version tag.
